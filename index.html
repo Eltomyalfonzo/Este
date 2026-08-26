@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contador de "estee" - Felissia</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<style>
+  :root {
+    --bg: #F7F6F3;
+    --card: #FFFFFF;
+    --text-primary: #1F1E1C;
+    --text-secondary: #6B6A65;
+    --text-muted: #9B9A94;
+    --accent: #D85A30;
+    --accent-text: #FFFFFF;
+    --border: #E4E2DC;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .card {
+    max-width: 420px;
+    width: 100%;
+    margin: 1.5rem;
+    padding: 2.5rem 1.75rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    text-align: center;
+  }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 2rem;
+  }
+  #countDisplay {
+    font-size: 88px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #countLabel {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 2.5rem;
+  }
+  button {
+    width: 100%;
+    font-family: inherit;
+    border-radius: var(--radius);
+    cursor: pointer;
+    border: none;
+  }
+  #countBtn {
+    padding: 1.1rem;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--accent-text);
+    background: var(--accent);
+    margin-bottom: 0.75rem;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  #countBtn:active { transform: scale(0.98); }
+  #resetBtn {
+    padding: 0.8rem;
+    font-size: 14px;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid var(--border);
+  }
+  #resetBtn:hover { background: var(--bg); }
+  #statusMsg {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 1rem;
+    min-height: 16px;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="eyebrow">Contador de muletillas</div>
+    <h1>Felissia dice "estee"</h1>
+
+    <div id="countDisplay">0</div>
+    <div id="countLabel">veces contadas</div>
+
+    <button id="countBtn">
+      <i class="ti ti-microphone" style="margin-right: 8px; font-size: 18px; vertical-align: -3px;" aria-hidden="true"></i>
+      Dijo "estee"
+    </button>
+    <button id="resetBtn">Reiniciar contador</button>
+
+    <div id="statusMsg"></div>
+  </div>
+
+<script>
+  const STORAGE_KEY = 'felissia_estee_count';
+  let count = parseInt(localStorage.getItem(STORAGE_KEY), 10) || 0;
+
+  const countDisplay = document.getElementById('countDisplay');
+  const countBtn = document.getElementById('countBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  function render() {
+    countDisplay.textContent = count;
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, String(count));
+  }
+
+  countBtn.addEventListener('click', () => {
+    count += 1;
+    render();
+    save();
+    countBtn.style.opacity = '0.7';
+    setTimeout(() => { countBtn.style.opacity = '1'; }, 120);
+  });
+
+  resetBtn.addEventListener('click', () => {
+    count = 0;
+    render();
+    save();
+  });
+
+  render();
+</script>
+</body>
+</html>
