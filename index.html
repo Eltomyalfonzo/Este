@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Contador de "estee" - Felissia</title>
+<title>Seguimiento de Felissia - Miércoles</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
 <style>
   :root {
     --bg: #F7F6F3;
@@ -13,6 +14,8 @@
     --text-secondary: #6B6A65;
     --text-muted: #9B9A94;
     --accent: #D85A30;
+    --accent-2: #185FA5;
+    --accent-3: #639922;
     --accent-text: #FFFFFF;
     --border: #E4E2DC;
     --radius: 10px;
@@ -21,21 +24,20 @@
   body {
     margin: 0;
     min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     background: var(--bg);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 2rem 1rem;
+  }
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
   }
   .card {
-    max-width: 420px;
-    width: 100%;
-    margin: 1.5rem;
-    padding: 2.5rem 1.75rem;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 16px;
-    text-align: center;
+    padding: 2rem 1.75rem;
+    margin-bottom: 1.25rem;
   }
   .eyebrow {
     font-size: 12px;
@@ -43,107 +45,271 @@
     text-transform: uppercase;
     color: var(--text-muted);
     margin-bottom: 0.5rem;
+    text-align: center;
   }
   h1 {
     font-size: 22px;
     font-weight: 600;
     color: var(--text-primary);
-    margin: 0 0 2rem;
+    margin: 0 0 0.25rem;
+    text-align: center;
   }
-  #countDisplay {
-    font-size: 88px;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--accent);
-    margin-bottom: 0.5rem;
-    font-variant-numeric: tabular-nums;
+  .today-label {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
   }
-  #countLabel {
-    font-size: 14px;
-    color: var(--text-secondary);
-    margin-bottom: 2.5rem;
+  .counters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1rem;
   }
-  button {
-    width: 100%;
-    font-family: inherit;
+  .counter-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 1.25rem 0.5rem;
+    border: none;
     border-radius: var(--radius);
     cursor: pointer;
-    border: none;
-  }
-  #countBtn {
-    padding: 1.1rem;
-    font-size: 17px;
-    font-weight: 600;
     color: var(--accent-text);
-    background: var(--accent);
-    margin-bottom: 0.75rem;
-    transition: opacity 0.15s, transform 0.1s;
+    font-family: inherit;
+    transition: transform 0.1s, opacity 0.15s;
   }
-  #countBtn:active { transform: scale(0.98); }
+  .counter-btn:active { transform: scale(0.96); }
+  .counter-btn.estee { background: var(--accent); }
+  .counter-btn.traba { background: var(--accent-2); }
+  .counter-btn.tema { background: var(--accent-3); }
+  .counter-btn .icon { font-size: 22px; }
+  .counter-btn .num {
+    font-size: 30px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .counter-btn .label {
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+    opacity: 0.95;
+  }
   #resetBtn {
-    padding: 0.8rem;
-    font-size: 14px;
+    width: 100%;
+    padding: 0.75rem;
+    font-size: 13px;
     color: var(--text-secondary);
     background: transparent;
     border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-family: inherit;
   }
   #resetBtn:hover { background: var(--bg); }
-  #statusMsg {
+  .chart-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+  }
+  .chart-subtitle {
     font-size: 12px;
     color: var(--text-muted);
-    margin-top: 1rem;
-    min-height: 16px;
+    margin-bottom: 1.25rem;
+  }
+  .empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    padding: 2rem 0;
   }
 </style>
 </head>
 <body>
+<div class="wrap">
+
   <div class="card">
-    <div class="eyebrow">Contador de muletillas</div>
-    <h1>Felissia dice "estee"</h1>
+    <div class="eyebrow">Seguimiento semanal</div>
+    <h1>Felissia - reunión de hoy</h1>
+    <div class="today-label" id="todayLabel"></div>
 
-    <div id="countDisplay">0</div>
-    <div id="countLabel">veces contadas</div>
+    <div class="counters">
+      <button class="counter-btn estee" id="btnEstee">
+        <i class="ti ti-microphone icon" aria-hidden="true"></i>
+        <span class="num" id="numEstee">0</span>
+        <span class="label">Dijo "estee"</span>
+      </button>
+      <button class="counter-btn traba" id="btnTraba">
+        <i class="ti ti-alert-triangle icon" aria-hidden="true"></i>
+        <span class="num" id="numTraba">0</span>
+        <span class="label">Se trabó</span>
+      </button>
+      <button class="counter-btn tema" id="btnTema">
+        <i class="ti ti-arrows-shuffle icon" aria-hidden="true"></i>
+        <span class="num" id="numTema">0</span>
+        <span class="label">Cambió de tema</span>
+      </button>
+    </div>
 
-    <button id="countBtn">
-      <i class="ti ti-microphone" style="margin-right: 8px; font-size: 18px; vertical-align: -3px;" aria-hidden="true"></i>
-      Dijo "estee"
-    </button>
-    <button id="resetBtn">Reiniciar contador</button>
-
-    <div id="statusMsg"></div>
+    <button id="resetBtn">Reiniciar contadores de hoy</button>
   </div>
 
+  <div class="card">
+    <div class="chart-title">Historial de miércoles</div>
+    <div class="chart-subtitle">Solo se muestran los registros hechos en miércoles</div>
+    <div id="chartWrap">
+      <canvas id="weeklyChart" height="220"></canvas>
+    </div>
+    <div id="emptyState" class="empty-state" style="display:none;">
+      Todavía no hay datos registrados un miércoles.
+    </div>
+  </div>
+
+</div>
+
 <script>
-  const STORAGE_KEY = 'felissia_estee_count';
-  let count = parseInt(localStorage.getItem(STORAGE_KEY), 10) || 0;
+  const STORAGE_KEY = 'felissia_tracker_v1';
+  const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 
-  const countDisplay = document.getElementById('countDisplay');
-  const countBtn = document.getElementById('countBtn');
-  const resetBtn = document.getElementById('resetBtn');
-
-  function render() {
-    countDisplay.textContent = count;
+  function todayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
   }
 
-  function save() {
-    localStorage.setItem(STORAGE_KEY, String(count));
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (err) {
+      return [];
+    }
   }
 
-  countBtn.addEventListener('click', () => {
-    count += 1;
-    render();
-    save();
-    countBtn.style.opacity = '0.7';
-    setTimeout(() => { countBtn.style.opacity = '1'; }, 120);
+  function saveHistory(history) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+  }
+
+  let history = loadHistory();
+
+  function getTodayRecord() {
+    const key = todayKey();
+    let rec = history.find(r => r.date === key);
+    if (!rec) {
+      rec = { date: key, estee: 0, traba: 0, tema: 0 };
+      history.push(rec);
+    }
+    return rec;
+  }
+
+  function renderToday() {
+    const rec = getTodayRecord();
+    document.getElementById('numEstee').textContent = rec.estee;
+    document.getElementById('numTraba').textContent = rec.traba;
+    document.getElementById('numTema').textContent = rec.tema;
+
+    const d = new Date();
+    const label = `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
+    document.getElementById('todayLabel').textContent =
+      d.getDay() === 3 ? `Hoy es ${label}` : `Hoy es ${label} (no es miércoles, no aparecerá en el gráfico)`;
+  }
+
+  function increment(field) {
+    const rec = getTodayRecord();
+    rec[field] += 1;
+    saveHistory(history);
+    renderToday();
+    renderChart();
+  }
+
+  document.getElementById('btnEstee').addEventListener('click', () => increment('estee'));
+  document.getElementById('btnTraba').addEventListener('click', () => increment('traba'));
+  document.getElementById('btnTema').addEventListener('click', () => increment('tema'));
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    const rec = getTodayRecord();
+    rec.estee = 0;
+    rec.traba = 0;
+    rec.tema = 0;
+    saveHistory(history);
+    renderToday();
+    renderChart();
   });
 
-  resetBtn.addEventListener('click', () => {
-    count = 0;
-    render();
-    save();
-  });
+  let chartInstance = null;
 
-  render();
+  function formatDateLabel(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    return `${dt.getDate()} ${MESES[dt.getMonth()]}`;
+  }
+
+  function renderChart() {
+    const wednesdays = history
+      .filter(r => {
+        const [y, m, d] = r.date.split('-').map(Number);
+        return new Date(y, m - 1, d).getDay() === 3;
+      })
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    const chartWrap = document.getElementById('chartWrap');
+    const emptyState = document.getElementById('emptyState');
+
+    if (wednesdays.length === 0) {
+      chartWrap.style.display = 'none';
+      emptyState.style.display = 'block';
+      return;
+    }
+    chartWrap.style.display = 'block';
+    emptyState.style.display = 'none';
+
+    const labels = wednesdays.map(r => formatDateLabel(r.date));
+    const esteeData = wednesdays.map(r => r.estee);
+    const trabaData = wednesdays.map(r => r.traba);
+    const temaData = wednesdays.map(r => r.tema);
+
+    const ctx = document.getElementById('weeklyChart').getContext('2d');
+
+    if (chartInstance) {
+      chartInstance.data.labels = labels;
+      chartInstance.data.datasets[0].data = esteeData;
+      chartInstance.data.datasets[1].data = trabaData;
+      chartInstance.data.datasets[2].data = temaData;
+      chartInstance.update();
+      return;
+    }
+
+    chartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          { label: 'Estee', data: esteeData, backgroundColor: '#D85A30', borderRadius: 4 },
+          { label: 'Se trabó', data: trabaData, backgroundColor: '#185FA5', borderRadius: 4 },
+          { label: 'Cambió de tema', data: temaData, backgroundColor: '#639922', borderRadius: 4 }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: true, position: 'bottom', labels: { boxWidth: 10, font: { size: 12 } } },
+          tooltip: { mode: 'index', intersect: false }
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#E4E2DC' } }
+        }
+      }
+    });
+  }
+
+  renderToday();
+  renderChart();
 </script>
 </body>
 </html>
